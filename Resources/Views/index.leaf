@@ -1,12 +1,94 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-
-  <title>#(title)</title>
+    <meta charset="UTF-8">
+    <title>Validation Form</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.3/css/all.css">
+    <!-- Custom CSS for severe alert -->
+    <style>
+    .alert-severe {
+        background-color: #b20000;
+        color: white;
+    }
+    </style>
 </head>
-
 <body>
-  <h1>#(title)</h1>
+
+<div class="container mt-5">
+    <!-- Banner -->
+    <div id="banner" class="alert d-none" role="alert">
+        <span id="banner-icon"></span> <span id="banner-message"></span>
+    </div>
+
+    <!-- Form -->
+    <form id="validation-form">
+        <div class="form-group">
+            <label for="first_name">First Name</label>
+            <input type="text" class="form-control" id="first_name" name="first_name" required>
+        </div>
+        <div class="form-group">
+            <label for="last_name">Last Name</label>
+            <input type="text" class="form-control" id="last_name" name="last_name" required>
+        </div>
+        <div class="form-group">
+            <label for="birth_year">Birth Year</label>
+            <input type="text" class="form-control" id="birth_year" name="birth_year" required>
+        </div>
+        <div class="form-group">
+            <label for="code">Code</label>
+            <input type="text" class="form-control" id="code" name="code" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Validate</button>
+    </form>
+</div>
+
+<!-- jQuery and Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<!-- Bootstrap JS (optional) -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+
+<!-- JavaScript to handle form submission -->
+<script>
+$(document).ready(function() {
+    $('#validation-form').submit(function(event) {
+        event.preventDefault(); // Prevent the default form submission
+        var formData = $(this).serialize();
+
+        $.ajax({
+            url: '/validate',
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                // Show success banner
+                $('#banner').removeClass('d-none alert-danger alert-severe').addClass('alert-success');
+                $('#banner-icon').html('<i class="fas fa-check-circle"></i>');
+                $('#banner-message').text('Validated');
+            },
+            error: function(xhr, status, error) {
+                if (xhr.status === 422) {
+                    // Handle validation errors
+                    $('#banner').removeClass('d-none alert-success alert-severe').addClass('alert-danger');
+                    $('#banner-icon').html('<i class="fas fa-exclamation-circle"></i>');
+                    $('#banner-message').text('Validation Failed');
+                } else if (xhr.status === 400) {
+                    // Handle server broken errors
+                    $('#banner').removeClass('d-none alert-success alert-danger').addClass('alert-severe');
+                    $('#banner-icon').html('<i class="fas fa-skull-crossbones"></i>');
+                    $('#banner-message').text('Server broken');
+                } else {
+                    // Handle other errors
+                    $('#banner').removeClass('d-none alert-success alert-danger alert-severe').addClass('alert-danger');
+                    $('#banner-icon').html('<i class="fas fa-exclamation-triangle"></i>');
+                    $('#banner-message').text('An unexpected error occurred.');
+                }
+            }
+        });
+    });
+});
+</script>
+
 </body>
 </html>
